@@ -2115,7 +2115,7 @@ function drawSettings(){
 }
 function smallBtn2(x,y,w,h,label){box(x,y,w,h,'#33334e','#0a0a14');txt(label,x+w/2,y+h/2,12*U,'#fff','center',true)}
 const TDLG=[['m','사장님이 지하 999층에 있대'],['z','보고서 언제 줘? 아 맞다 너 퇴사했지 ㅋ'],['m','퇴사하고 땅 팠더니 이게 되네'],['s','월요일이다… 너 오늘 출근했네?'],['z','수당은 안 줌 ㅋ'],['m','칼퇴하러 간다 (지하로)'],['s','출근하기 싫지? 나도']];
-let tcy=0,tfy=0,tvk=0;
+let tcy=0,tfy=0,tfz=0,tfs=0,tvk=0;
 const tmon={type:'slime',x:0,y:0,w:1.1,h:.8,fl:0,burn:0,bio:0,face:1,ground:true,age:0,vx:0};
 function hardHat(cx,by,w){
   const o=Math.max(2,3*DPR),r=w*.46,y0=by-w*.12;
@@ -2157,7 +2157,7 @@ function drawTitle(dt){
   const per=680,pp=(real*1.8)%per,fw=pp<340,xt=60+(fw?pp:per-pp),dir=fw?1:-1;
   cam.x=Math.round(xt*TS-W/2);
   const cx=clamp(Math.floor((cam.x+W/2)/TS),0,WW-1),gy=H*(land?.72:.5),tgt=colTop[cx]*TS-gy;
-  const vk=W*4096+H;if(vk!==tvk||dt>.1){tvk=vk;tcy=tgt;tfy=0}
+  const vk=W*4096+H;if(vk!==tvk||dt>.1){tvk=vk;tcy=tgt;tfy=0;tfz=0;tfs=0}
   if(!tcy)tcy=tgt;tcy+=(tgt-tcy)*Math.min(1,dt*2.5);
   cam.y=Math.round(Math.min(Math.max(0,tcy),Math.max(0,WH*TS-H)));
   gt=CYC*(.46+.012*Math.sin(real*.1));
@@ -2166,13 +2166,19 @@ function drawTitle(dt){
   ctx.fillStyle='rgba(255,130,60,.09)';ctx.fillRect(0,0,W,H);
   const gt1=ctx.createLinearGradient(0,0,0,H*.42);gt1.addColorStop(0,'rgba(10,6,30,.6)');gt1.addColorStop(1,'rgba(10,6,30,0)');ctx.fillStyle=gt1;ctx.fillRect(0,0,W,H*.42);
   const gt2=ctx.createLinearGradient(0,H*.55,0,H);gt2.addColorStop(0,'rgba(10,6,30,0)');gt2.addColorStop(1,'rgba(10,6,30,.7)');ctx.fillStyle=gt2;ctx.fillRect(0,H*.55,W,H*.45);
-  const sc=Math.max(1,Math.round(clamp(H*(land?.17:.13)/(28*K),1,4)*2)/2),ftar=colTop[cx]*TS-cam.y;
+  const sc=Math.max(1,Math.round(clamp(H*(land?.17:.13)/(28*K),1,4)*2)/2);
+  const gya=px=>{const a=cam.x+px-5*K*sc,b=cam.x+px+5*K*sc;const c0=clamp(Math.floor(a/TS),0,WW-1),c1=clamp(Math.floor(b/TS),0,WW-1);let m=colTop[c0];for(let c=c0+1;c<=c1;c++)if(colTop[c]<m)m=colTop[c];return m*TS-cam.y};
+  const ftar=colTop[cx]*TS-cam.y;
   if(!tfy)tfy=ftar;tfy+=(ftar-tfy)*Math.min(1,dt*6);
   const fy=Math.round(tfy),mx=Math.round(W*.5),step=34*K*sc;
   PC.hm='#ffcf2e';PC.hm2='#c8961c';PC.body='#e6ebf5';PC.tie='#d23a3a';
   const zx=mx-dir*step*1.5,slx=mx+dir*step*1.7,hop=Math.abs(Math.sin(real*5))*10*K*sc;
+  const zt=gya(zx),st2=gya(slx);
+  if(!tfz)tfz=zt;if(!tfs)tfs=st2;
+  tfz+=(zt-tfz)*Math.min(1,dt*14);tfs+=(st2-tfs)*Math.min(1,dt*14);
+  const fz=Math.round(Math.min(tfz,zt)),fs=Math.round(Math.min(tfs,st2));
   if(tsub==='main'){
-  sprite(ZC,zx,fy,dir,real*2.2,true,sc);
+  sprite(ZC,zx,fz,dir,real*2.2,true,sc);
   sprite(PC,mx,fy,dir,real*2.2,false,sc);
   {
     const sz=Math.round(TS*1.05);
@@ -2181,7 +2187,7 @@ function drawTitle(dt){
   }
   {
     const cx0=cam.x,cy0=cam.y;cam.x=0;cam.y=0;tmon.x=-.55;tmon.y=-.8-hop/TS*1.0;tmon.face=-dir;tmon.ground=hop<2;tmon.age=real;
-    ctx.save();ctx.translate(slx,fy);ctx.scale(sc,sc);drawMon(tmon);ctx.restore();cam.x=cx0;cam.y=cy0;
+    ctx.save();ctx.translate(slx,fs);ctx.scale(sc,sc);drawMon(tmon);ctx.restore();cam.x=cx0;cam.y=cy0;
   }
   }
   ctx.fillStyle='#ffe9b0';
@@ -2198,7 +2204,7 @@ function drawTitle(dt){
     const d=TDLG[Math.floor(real/3.4)%TDLG.length],age=real%3.4;
     if(age<3.1){
       const hy=fy-28*K*sc-4*K,nm=d[0]==='m'?'':d[0]==='z'?'야근 좀비':'월요일 슬라임';
-      if(d[0]==='m')bubble(mx,hy,d[1],nm,age);else if(d[0]==='z')bubble(zx,hy,d[1],nm,age);else bubble(slx,fy-.8*TS*sc-hop-4*K,d[1],nm,age);
+      if(d[0]==='m')bubble(mx,hy,d[1],nm,age);else if(d[0]==='z')bubble(zx,hy,d[1],nm,age);else bubble(slx,fs-.8*TS*sc-hop-4*K,d[1],nm,age);
     }
   }else logo(cxm,Math.max(SA.t+ts*.4+8*U,H*.1),Math.min(ts*.62,H*.08),real,false);
   const fb2=Math.round(42*U);
