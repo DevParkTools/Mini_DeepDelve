@@ -313,7 +313,7 @@ function drawSettings(){
   let y=ly-setScroll,total=0;
   for(let i=0;i<SETS.length;i++){
     const r=SETS[i];
-    if(r.t==='b'&&r.play&&state!=='play')continue;
+    if(r.t==='b'&&(r.play&&state!=='play'||r.touch&&!DPRotate.can))continue;
     let h=rh;
     if(r.t==='h')h=Math.round(32*U);
     let lines=null;
@@ -386,7 +386,7 @@ function drawTitle(dt){
     ibtn(cxm-bw*pul/2,y-(bh*pul-bh)/2,bw*pul,bh*pul,'#d8432f','pick','삽 들기',22*U,'start',0);
     ibtn(cxm-bw/2,y+bh+gp,bw,sh,'#8a5a2a','talk','온라인 대전',17*U,'versus',0);
     ibtn(cxm-bw/2,y+bh+sh+gp*2,hw,sh,'#2f6f62','gear','설정',16*U,'set',0);
-    ibtn(cxm-bw/2+hw+gp,y+bh+sh+gp*2,hw,sh,'#2f6f62','fs','전체화면',14*U,'full',0);
+    ibtn(cxm-bw/2+hw+gp,y+bh+sh+gp*2,hw,sh,'#2f6f62','fs',DPRotate.can?'화면 회전':'전체화면',14*U,DPRotate.can?'rotate':'full',0);
     return;
   }
   const real=gt,land=W>H*1.2;

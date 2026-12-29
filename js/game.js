@@ -591,6 +591,7 @@ function act(r,id){
   if(a==='start'){tsub='slots';delArm=-1;sfx('tick');if(CFG.afs&&touchMode&&!isFull())wantFull=true}
   else if(a==='versus')Match.open()
   else if(a==='full')wantFull=true
+  else if(a==='rotate')DPRotate.toggle()
   else if(a==='share')wantShare=true
   else if(a==='quest'){invOpen=true;invTab=1;craftScroll=0;useDown=false;sfx('tick')}
   else if(a==='tutx')tutEnd=0
@@ -608,6 +609,7 @@ function act(r,id){
     if(b==='save'){save();toast('저장했다','save');closeSet()}
     else if(b==='title'){closeSet();toTitle()}
     else if(b==='full')wantFull=true;
+    else if(b==='rotate')DPRotate.toggle();
   }
   else if(a==='slist'){ptrs[id]={role:'list',which:'set',y0:mouseY,s0:setScroll,moved:false,x0:mouseX}}
   else if(a==='sort')sortBag();
