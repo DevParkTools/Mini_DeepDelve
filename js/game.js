@@ -545,23 +545,6 @@ function wrapLines(t,maxW,size){
   if(cur)out.push(cur);
   return out;
 }
-function cfgVal(r){return r.fmt?'x'+CFG[r.k].toFixed(1):Math.round(CFG[r.k]*100)+'%'}
-function cfgChange(i,d){
-  const r=SETS[i];let j=r.o.indexOf(CFG[r.k]);if(j<0)j=0;
-  j=(j+d+r.o.length)%r.o.length;CFG[r.k]=r.o[j];
-  saveCfg();sfx('tick');
-  if(r.k==='zoom'||r.k==='res'){doResize();if(state==='play')clampCam()}
-}
-function cfgToggle(i){
-  const r=SETS[i];
-  if(r.t==='m'){toggleMute();return}
-  CFG[r.k]=CFG[r.k]?0:1;saveCfg();sfx('tick');
-  if(r.k==='rain'&&!CFG.rain){rain=0}
-}
-function cfgSlider(i,x,x0,w){
-  const r=SETS[i];let v=clamp((x-x0)/w,0,1)*(r.max-r.min)+r.min;v=Math.round(v*20)/20;
-  CFG[r.k]=v;if(r.k==='bgm'||r.k==='sfx')applyAudio();
-}
 function hardHat(cx,by,w){
   const o=Math.max(2,3*DPR),r=w*.46,y0=by-w*.12;
   ctx.fillStyle='#120a22';ctx.beginPath();ctx.moveTo(cx-r-o,y0);ctx.arc(cx,y0,r+o,Math.PI,0);ctx.lineTo(cx+r+o,y0);ctx.closePath();ctx.fill();
@@ -598,20 +581,7 @@ function act(r,id){
   else if(a==='back'){tsub='main';delArm=-1}
   else if(a==='slotgo'){delArm=-1;if(slotMeta[r.i]){if(!load(r.i))newGame(r.i)}else newGame(r.i)}
   else if(a==='slotdel'){if(delArm===r.i){delSlot(r.i);delArm=-1;sfx('tick')}else{delArm=r.i;sfx('no')}}
-  else if(a==='set'){setOpen=true;setScroll=0;useDown=false;sfx('tick')}
-  else if(a==='setclose')closeSet();
-  else if(a==='cfgl')cfgChange(r.i,-1);
-  else if(a==='cfgr')cfgChange(r.i,1);
-  else if(a==='cfgt')cfgToggle(r.i);
-  else if(a==='cfgs'){ptrs[id]={role:'slider',i:r.i,x0:r.x+6*U,w:r.w-12*U};cfgSlider(r.i,mouseX,r.x+6*U,r.w-12*U)}
-  else if(a==='cfgb'){
-    const b=SETS[r.i].a;
-    if(b==='save'){save();toast('저장했다','save');closeSet()}
-    else if(b==='title'){closeSet();toTitle()}
-    else if(b==='full')wantFull=true;
-    else if(b==='rotate')DPRotate.toggle();
-  }
-  else if(a==='slist'){ptrs[id]={role:'list',which:'set',y0:mouseY,s0:setScroll,moved:false,x0:mouseX}}
+  else if(a==='set'){openSet();sfx('tick')}
   else if(a==='sort')sortBag();
   else if(a==='slot'){sel=r.i;sfx('tick')}
   else if(a==='inv'){invOpen=!invOpen;invTab=0;craftScroll=0;useDown=false;sfx('tick')}
@@ -661,7 +631,6 @@ function frame(ts){
     if(P.dead)drawDead();
   }
   ctx.setTransform(1,0,0,1,0,0);
-  if(setOpen)drawSettings();
   if(fadeA>0){ctx.fillStyle='rgba(8,6,20,'+fadeA.toFixed(3)+')';ctx.fillRect(0,0,W,H);fadeA=Math.max(0,fadeA-dt*2.2)}
 }
 function cutA(k){const m=AM[k];if(!m)return null;const c=document.createElement('canvas');c.width=m[2];c.height=m[3];c.getContext('2d').drawImage(ATLC,m[0],m[1],m[2],m[3],0,0,m[2],m[3]);return c}

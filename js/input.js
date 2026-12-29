@@ -6,10 +6,7 @@ function onDown(e){
   const x=e.clientX*DPR,y=e.clientY*DPR;mouseX=x;mouseY=y;
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
   const r=hit(x,y);
-  if(setOpen){
-    if(r){if(r.a!=='panel')act(r,e.pointerId)}else closeSet();
-    return;
-  }
+  if(setOpen)return;
   if(state==='title'){if(r)act(r,e.pointerId);return}
   if(P.dead){if(r)act(r,e.pointerId);return}
   if(invOpen){
@@ -37,10 +34,9 @@ function onMove(e){
     const R=50*U;let dx=x-joyBX,dy=y-joyBY;const l=Math.hypot(dx,dy);
     jx=clamp(dx/R,-1,1);jy=clamp(dy/R,-1,1);
   }else if(p.role==='use'){useX=x;useY=y}
-  else if(p.role==='slider'){cfgSlider(p.i,x,p.x0,p.w)}
   else if(p.role==='list'){
     if(Math.abs(y-p.y0)>8*DPR)p.moved=true;
-    if(p.moved){if(p.which==='set')setScroll=p.s0-(y-p.y0);else craftScroll=p.s0-(y-p.y0)}
+    if(p.moved)craftScroll=p.s0-(y-p.y0)
   }
 }
 function onUp(e){
@@ -53,6 +49,5 @@ function onUp(e){
   if(p.role==='joy'){joyId=-1;jx=0;jy=0}
   else if(p.role==='use')useDown=false;
   else if(p.role==='btn'){if(p.act==='jump')jumpBtn=false;else atkBtn=false}
-  else if(p.role==='slider'){saveCfg();const k=SETS[p.i].k;if(k==='ui')doResize()}
   else if(p.role==='list'&&!p.moved&&p.which==='inv')listTap(p.x0,p.y0);
 }

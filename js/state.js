@@ -116,7 +116,7 @@ let beacons=[],coins=0,tpCD=0,bowCD=0,starT=10,nearI=null,liqT=0,questT=0,lastTx
 let state='title',seed=1,gt=CYC*.2,spawn={x:240,y:30},kills=0,toastS='',toastT=0,spawnT=2,saveT=20,useCD=0,hasSave=false;
 let touchMode=('ontouchstart' in window)||(navigator.maxTouchPoints>0),hasMouse=false,pk={id:1,n:0,t:-9};
 let jx=0,jy=0,joyId=-1,joyBX=0,joyBY=0,useDown=false,useX=0,useY=0,rightDown=false,jumpBtn=false,atkBtn=false,mouseX=0,mouseY=0;
-let slot=0,ptime=0,rain=0,rainT=30,rainA=0,vnLast=false,setOpen=false,setScroll=0,tsub='main',delArm=-1;
+let slot=0,ptime=0,rain=0,rainT=30,rainA=0,vnLast=false,setOpen=false,tsub='main',delArm=-1;
 const dayNo=()=>Math.floor(gt/CYC);
 const voidNight=()=>isNight()&&dayNo()%5===4;
 const daylight=()=>clamp(.5+.75*Math.cos(Math.PI*2*((gt/CYC)%1-.25)),0,1);

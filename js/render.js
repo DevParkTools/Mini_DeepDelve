@@ -1,12 +1,12 @@
 'use strict';
 function resize(){
-  DPR=Math.min(window.devicePixelRatio||1,CFG.res);
   const vv=window.visualViewport,cw=Math.round(vv?vv.width:window.innerWidth),ch=Math.round(vv?vv.height:window.innerHeight);
+  const zb=clamp(Math.min(cw,ch)/330,1,4)*[.7,1,1.4,1.8][CFG.zoom+1];
+  K=Math.max(2,Math.ceil(zb*DPQuality.ratio-.25));DPR=K/zb;
   if(!saEl){saEl=document.createElement('div');saEl.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(saEl)}
   const sc=getComputedStyle(saEl);SA.t=(parseFloat(sc.paddingTop)||0)*DPR;SA.r=(parseFloat(sc.paddingRight)||0)*DPR;SA.b=(parseFloat(sc.paddingBottom)||0)*DPR;SA.l=(parseFloat(sc.paddingLeft)||0)*DPR;
   cv.width=Math.max(1,Math.round(cw*DPR));cv.height=Math.max(1,Math.round(ch*DPR));
   W=cv.width;H=cv.height;
-  K=Math.max(2,Math.round(clamp(Math.min(cw,ch)/330,1,4)*DPR)+CFG.zoom);
   TS=16*K;U=DPR*clamp(Math.min(cw,ch)/420,.85,1.6)*CFG.ui;
   lw=Math.ceil(W/TS)+16;lh=Math.ceil(H/TS)+16;
   lc=document.createElement('canvas');lc.width=lw;lc.height=lh;lx=lc.getContext('2d');li=lx.createImageData(lw,lh);
@@ -141,8 +141,16 @@ function drawWorld(){
     }
   }
 }
+let lgi=null,lgx=-1,lgy=-1,lgn=0;
 function drawLight(){
-  const gx0=Math.floor(cam.x/TS)-8,gy0=Math.floor(cam.y/TS)-8,dl=daylight(),sky=(.14+.86*dl)*(1-.3*rainA),base=clamp(.025+(CFG.bright-1)*.15,0,.2)+(P.bf.vision>0?.175:0);
+  const gx0=Math.floor(cam.x/TS)-8,gy0=Math.floor(cam.y/TS)-8;
+  if(gx0!==lgx||gy0!==lgy||li!==lgi||++lgn>2){lgx=gx0;lgy=gy0;lgi=li;lgn=0;calcLight(gx0,gy0)}
+  ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(lc,0,0,lw,lh,gx0*TS-cam.x,gy0*TS-cam.y,lw*TS,lh*TS);
+  ctx.imageSmoothingEnabled=false;
+}
+function calcLight(gx0,gy0){
+  const dl=daylight(),sky=(.14+.86*dl)*(1-.3*rainA),base=clamp(.025+(CFG.bright-1)*.15,0,.2)+(P.bf.vision>0?.175:0);
   const pgx=Math.floor(P.x+P.w/2)-gx0,pgy=Math.floor(P.y+P.h/2)-gy0,glow=(P.bf.vision>0?.9:.5)+(CFG.bright-1)*.2;
   for(let j=0;j<lh;j++){
     const y=gy0+j;
@@ -168,9 +176,6 @@ function drawLight(){
     const v=lv[k],o=k*4;d[o]=4;d[o+1]=6;d[o+2]=18;d[o+3]=clamp((1-v)*245,0,245);
   }
   lx.putImageData(li,0,0);
-  ctx.imageSmoothingEnabled=true;
-  ctx.drawImage(lc,0,0,lw,lh,gx0*TS-cam.x,gy0*TS-cam.y,lw*TS,lh*TS);
-  ctx.imageSmoothingEnabled=false;
 }
 function drawPlayer(){
   if(P.dead)return;ctx.imageSmoothingEnabled=true;

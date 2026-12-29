@@ -6,8 +6,7 @@ cv.addEventListener('pointercancel',onUp);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',e=>{
   e.preventDefault();
-  if(setOpen)setScroll+=e.deltaY*.6;
-  else if(invOpen)craftScroll+=e.deltaY*.6;
+  if(invOpen)craftScroll+=e.deltaY*.6;
   else if(state==='play')sel=(sel+(e.deltaY>0?1:7))%8;
 },{passive:false});
 const keyOf=e=>e.code&&e.code.length===4&&e.code.slice(0,3)==='Key'?e.code[3].toLowerCase():e.key.toLowerCase();
@@ -17,10 +16,9 @@ window.addEventListener('keydown',e=>{
   if(e.repeat)return;
   keys[k]=true;if(k==='w'||k==='arrowup'||k===' ')jbuf=.13;auInit();
   if(k==='escape'){
-    if(setOpen)closeSet();
-    else if(state==='title'){if(tsub==='slots')tsub='main';else setOpen=true}
+    if(state==='title'){if(tsub==='slots')tsub='main';else openSet()}
     else if(invOpen)invOpen=false;
-    else if(!P.dead){setOpen=true;setScroll=0;useDown=false}
+    else if(!P.dead)openSet()
     return;
   }
   if(setOpen)return;

@@ -298,73 +298,6 @@ function drawInv(){
   if(invTab===2&&!npc.on)chip('coin','코인 20↑ 상인 방문',fx,L.py+L.ph-22*U,'#ffd54a',11*U);
   else if(s){icon(s.id,fx,L.py+L.ph-31*U,18*U);txt(IT[s.id].n,fx+22*U,L.py+L.ph-22*U,11*U,'#c8c8dc','left',false)}
 }
-function drawSettings(){
-  ctx.fillStyle='rgba(0,0,0,.66)';ctx.fillRect(0,0,W,H);
-  const pw=Math.min(W-12*U,Math.round(560*U)),ph=Math.min(H-12*U,Math.round(520*U)),px=Math.round((W-pw)/2),py=Math.round((H-ph)/2),pad=Math.round(12*U);
-  box(px,py,pw,ph,'#1a1a2c','#8a8aa8');rg(px,py,pw,ph,'panel',0);
-  ics('gear',px+pad,py+13*U,20*U,'#ffd54a');
-  txt('설정',px+pad+26*U,py+24*U,17*U,'#ffd54a','left',true);
-  ibtn(px+pw-Math.round(56*U)-pad,py+Math.round(6*U),Math.round(56*U),Math.round(34*U),'#26263a','x','',0,'setclose',0);
-  const lx=px+pad,ly=py+Math.round(46*U),lw2=pw-pad*2,lh2=ph-Math.round(46*U)-pad;
-  rg(lx,ly,lw2,lh2,'slist',0);
-  ctx.save();ctx.beginPath();ctx.rect(lx,ly,lw2,lh2);ctx.clip();
-  ctx.fillStyle='#10101c';ctx.fillRect(lx,ly,lw2,lh2);
-  const cwid=Math.min(Math.round(210*U),lw2*.55),rh=Math.round(46*U);
-  let y=ly-setScroll,total=0;
-  for(let i=0;i<SETS.length;i++){
-    const r=SETS[i];
-    if(r.t==='b'&&(r.play&&state!=='play'||r.touch&&!DPRotate.can))continue;
-    let h=rh;
-    if(r.t==='h')h=Math.round(32*U);
-    let lines=null;
-    if(r.t==='i'){lines=wrapLines(r.n,lw2-40*U,11*U);h=Math.round(lines.length*15*U+8*U)}
-    const vis=y+h>ly&&y<ly+lh2,full=y>=ly&&y+h<=ly+lh2;
-    if(vis){
-      if(r.t==='h'){if(r.ic)ics(r.ic,lx+8*U,y+h*.6-8*U,16*U,'#ffd54a');txt(r.n,lx+(r.ic?30:8)*U,y+h*.6,13*U,'#ffd54a','left',true);ctx.fillStyle='rgba(255,213,74,.35)';ctx.fillRect(lx+8*U,y+h-3*U,lw2-16*U,Math.max(1,DPR))}
-      else if(r.t==='i'){ics(r.ic,lx+8*U,y+h/2-7*U,14*U,'#9ad0ff');for(let k=0;k<lines.length;k++)txt(lines[k],lx+30*U,y+8*U+k*15*U+4*U,11*U,'#c8c8dc','left',false)}
-      else{
-        ctx.fillStyle=i%2?'#161626':'#1b1b2e';ctx.fillRect(lx+2*U,y+2*U,lw2-4*U,h-4*U);
-        const cx2=lx+lw2-cwid-10*U;
-        if(r.t==='b'){
-          ibtn(lx+8*U,y+6*U,lw2-16*U,h-12*U,'#2e5a8a',r.ic||'check',r.n,14*U,'none',0);rn--;
-          if(full)rg(lx+8*U,y+6*U,lw2-16*U,h-12*U,'cfgb',i);
-        }else{
-          txt(r.n,lx+12*U,y+h/2,13*U,'#fff','left',true);
-          if(r.t==='s'){
-            const tw=cwid-44*U,tx=cx2,ty=y+h/2;
-            ctx.fillStyle='#000';ctx.fillRect(tx,ty-4*U,tw,8*U);
-            const f=(CFG[r.k]-r.min)/(r.max-r.min);
-            ctx.fillStyle='#4a8aea';ctx.fillRect(tx,ty-3*U,tw*f,6*U);
-            ctx.fillStyle='#fff';ctx.fillRect(tx+tw*f-5*U,ty-10*U,10*U,20*U);
-            txt(cfgVal(r),tx+tw+8*U,ty,11*U,'#e8e8f4','left',true);
-            if(full)rg(tx-6*U,y+2*U,tw+12*U,h-4*U,'cfgs',i);
-          }else if(r.t==='c'){
-            const bw3=Math.round(32*U),bh3=h-14*U,by3=y+7*U;
-            let j=r.o.indexOf(CFG[r.k]);if(j<0)j=0;
-            smallBtn2(cx2,by3,bw3,bh3,'◀');smallBtn2(cx2+cwid-bw3,by3,bw3,bh3,'▶');
-            txt(r.l[j],cx2+cwid/2,y+h/2,12*U,'#9ad0ff','center',true);
-            if(full){rg(cx2,by3,bw3,bh3,'cfgl',i);rg(cx2+cwid-bw3,by3,bw3,bh3,'cfgr',i)}
-          }else{
-            const on=r.t==='m'?!AU.muted:!!CFG[r.k],bw3=Math.round(84*U),bx3=cx2+cwid-bw3;
-            const sw=Math.round(56*U),sh=h-20*U,sx2=cx2+cwid-sw,sy2=y+10*U;
-            box(sx2,sy2,sw,sh,on?'#3a8a4a':'#3a3a4a','#000');
-            ctx.fillStyle='#fff';ctx.fillRect(on?sx2+sw-sh+2*DPR:sx2+2*DPR,sy2+2*DPR,sh-4*DPR,sh-4*DPR);
-            ic(on?'check':'x',on?sx2+(sw-sh)/2-2*U:sx2+sh+(sw-sh)/2-2*U,sy2+sh/2-5*U,10*U,'#fff');
-            if(full)rg(bx3,y+8*U,bw3,h-16*U,'cfgt',i);
-          }
-        }
-      }
-    }
-    y+=h;total+=h;
-  }
-  const maxS=Math.max(0,total-lh2);setScroll=clamp(setScroll,0,maxS);
-  ctx.restore();
-  if(maxS>0){
-    const th=Math.max(24*U,lh2*lh2/total),ty=ly+(lh2-th)*(setScroll/maxS);
-    ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(lx+lw2-5*U,ty,4*U,th);
-  }
-}
-function smallBtn2(x,y,w,h,label){box(x,y,w,h,'#33334e','#0a0a14');txt(label,x+w/2,y+h/2,12*U,'#fff','center',true)}
 function logo(cx,cy,ts,real,hat){
   ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.sin(real*1.6)*.025);const z=1+Math.sin(real*3)*.012;ctx.scale(z,z);
   ctx.font='900 '+Math.round(ts)+'px '+TFONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
@@ -470,4 +403,4 @@ function drawTitle(dt){
   }
   drawSlots(cxm,ty);
 }
-function closeSet(){setOpen=false;saveCfg()}
+function openSet(){setOpen=true;useDown=false;DPSettings.open()}
