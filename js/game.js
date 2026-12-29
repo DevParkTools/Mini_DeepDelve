@@ -615,7 +615,7 @@ function frame(ts){
   musT-=dt;
   if(musT<=0){musT=.5;AU.mode=musicMode()}
   ctx.setTransform(1,0,0,1,0,0);
-  if(shake>0&&state==='play'&&CFG.shake){ctx.translate((Math.random()-.5)*shake*20*DPR,(Math.random()-.5)*shake*20*DPR)}
+  if(shake>0&&state==='play'&&CFG.shake){ctx.translate((Math.random()-.5)*shake*8*DPR,(Math.random()-.5)*shake*8*DPR)}
   if(state==='title'){drawTitle(dt)}
   else{
     drawSky();drawWorld();drawNpc();
@@ -624,8 +624,8 @@ function frame(ts){
     drawLight();
     drawProjs();drawFx();drawBubbles();
     ctx.setTransform(1,0,0,1,0,0);
-    drawVignette(.8+(P.hp<P.max*.3&&!P.dead?.2+Math.sin(gt*8)*.15:0));
-    if(P.hp<P.max*.3&&!P.dead){ctx.fillStyle='rgba(180,0,20,'+(.08+Math.sin(gt*8)*.04).toFixed(3)+')';ctx.fillRect(0,0,W,H)}
+    drawVignette(.8+(P.hp<P.max*.3&&!P.dead?.2+Math.sin(gt*2.5)*.06:0));
+    if(P.hp<P.max*.3&&!P.dead){ctx.fillStyle='rgba(180,0,20,'+(.07+Math.sin(gt*2.5)*.02).toFixed(3)+')';ctx.fillRect(0,0,W,H)}
     if(CFG.shake)DPFX.rise(shake,.35,.6,((P.x+P.w/2)*TS-cam.x)/W,(P.y*TS-cam.y)/H);
     DPFX.radial(ctx,cv);
     drawHUD();
