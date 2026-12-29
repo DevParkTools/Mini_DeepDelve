@@ -63,15 +63,29 @@ function txt(s,x,y,size,col,al,bold,fam){
   ctx.lineJoin='round';ctx.lineWidth=Math.max(2,size/5);ctx.strokeStyle='rgba(8,8,20,.78)';ctx.strokeText(s,x,y);
   ctx.fillStyle=col;ctx.fillText(s,x,y);
 }
+const swR=new DPFX.Ribbon(10),runR=new DPFX.Ribbon(14),HILLC=[['#4f8f62','#a9cfd8'],['#c4dcea','#e4f0f8'],['#d2ab62','#efd9ac']],HILL=[],HILLN=[];
+let wtF=null,lvF=null;
+const opqAt=(x,y)=>x>=0&&y>=0&&x<WW&&y<WH&&OPQ[tiles[y*WW+x]];
+function drawHills(bio,dl){
+  if(!HILL[bio])HILL[bio]=DPFX.hills(bio*7+3,480,120,HILLC[bio][0],HILLC[bio][1],.8);
+  if(!HILLN[bio])HILLN[bio]=DPFX.hills(bio*7+3,480,120,'#0e1626','#1c2744',.8);
+  const base=(SURF*TS-cam.y)*.35+H*.42,w=480*K,h=120*K,y=Math.round(base-70*K),a0=ctx.globalAlpha;
+  if(y>H)return;
+  let x=-(Math.round(cam.x*.3)%w);
+  for(;x<W;x+=w){ctx.drawImage(HILLN[bio],x,y,w,h);ctx.globalAlpha=.15+.85*dl;ctx.drawImage(HILL[bio],x,y,w,h);ctx.globalAlpha=a0}
+  if(y+h<H){ctx.fillStyle=rgb(mixc([12,18,34],[[62,112,78],[176,200,216],[186,150,86]][bio],.15+.85*dl));ctx.fillRect(0,y+h-1,W,H-y-h+1)}
+}
 function drawSky(){
+  const fxOn=DPFX.on;
   const dl=daylight();
   const g=ctx.createLinearGradient(0,0,0,H);
   let t1=mixc([6,8,28],[70,150,235],dl);const b1=mixc([18,22,56],[170,220,250],dl);
   const vn=voidNight(),ds=Math.max(0,1-Math.abs(dl-.45)/.22)*.55;let b2=mixc(b1,[255,150,90],ds);
   if(vn){t1=mixc(t1,[70,0,24],.75);b2=mixc(b2,[150,24,48],.65)}
   g.addColorStop(0,rgb(t1));g.addColorStop(1,rgb(b2));
-  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   const f=(gt/CYC)%1;
+  if(fxOn&&!vn)DPFX.sky(ctx,W,H,dl*1.05-.3);
+  else{ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
   if(dl<.55){
     const a=(.55-dl)/.55;
     for(let i=0;i<70;i++){
@@ -87,7 +101,8 @@ function drawSky(){
   if(my<H*.62){ctx.fillStyle=voidNight()?'#ff6a7a':'#dfe4f0';ctx.fillRect(mx-sr*.8,my-sr*.8,sr*1.6,sr*1.6);ctx.fillStyle='#b4bbd0';ctx.fillRect(mx-sr*.4,my-sr*.2,K*3,K*3);ctx.fillRect(mx+sr*.2,my+sr*.2,K*2,K*2)}
   const bio=biomeAt(clamp(Math.floor((cam.x+W/2)/TS),0,WW-1));
   const hc=[[[96,150,112],[70,118,90]],[[200,222,236],[160,190,212]],[[226,196,134],[196,160,98]]][bio];
-  for(let L=0;L<2;L++){
+  if(fxOn)drawHills(bio,dl);
+  else for(let L=0;L<2;L++){
     const fct=L?.5:.25,base=(SURF*TS-cam.y)*fct+H*.6*(1-fct)-(L?0:K*14),col=mixc([12,18,34],hc[L],.2+.8*dl);
     if(base>H+60*K)continue;
     ctx.fillStyle=rgb(col);
@@ -101,7 +116,12 @@ function drawSky(){
   if(x<W&&x+bw>0&&y<H){ctx.fillStyle=rgb(mixc(nd,[206,216,232],.25+.75*dl));ctx.fillRect(x,y,bw,bh+H);ctx.fillStyle=rgb(mixc(nd,[232,65,60],.35+.65*dl));ctx.fillRect(x-3*K,y,bw+6*K,18*K);
   for(let i=0;i<24;i++){ctx.fillStyle=(i*7%5<2&&dl<.6)?'#ffd98a':rgb(mixc(nd,[110,160,205],.25+.75*dl));ctx.fillRect(x+(7+(i%4)*16)*K,y+(26+Math.floor(i/4)*20)*K,11*K,12*K)}
   ctx.fillStyle='#fff';ctx.font='900 '+11*K+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('총무팀 건물',x+bw/2,y+9.5*K);ctx.textAlign='left';ctx.textBaseline='alphabetic'}}
-  if(dl>.2){
+  if(fxOn&&dl>.12){
+    ctx.imageSmoothingEnabled=true;ctx.globalAlpha=Math.min(1,dl*1.1)*.92;
+    for(let i=0;i<6;i++){const w=(90+(i*37)%70)*K,h=w*.42,x=(((i*377*K*.5+cam.x*.12+gt*(6+i)*K*.4)%(W+w*2))+W+w*2)%(W+w*2)-w,y=(4+i*41%80)*K-cam.y*.04;ctx.drawImage(DPFX.cloud(i%3),x,y,w,h)}
+    ctx.globalAlpha=1;ctx.imageSmoothingEnabled=false;
+    if(sy<H*.5)DPFX.flare(ctx,sx,sy,70*K,W/2,H*.55,.5*dl);
+  }else if(dl>.2){
     ctx.fillStyle='rgba(255,255,255,'+(.55*dl).toFixed(2)+')';
     for(let i=0;i<7;i++){
       const w=(34+(i*13)%30)*K,x=(((i*377+cam.x*.12+gt*(6+i))%(W+w*2))+W+w*2)%(W+w*2)-w,y=(24+i*41%90)*K-cam.y*.04;
@@ -113,23 +133,25 @@ function drawWorld(){
   const x0=Math.max(0,Math.floor(cam.x/TS)),y0=Math.max(0,Math.floor(cam.y/TS)),x1=Math.min(WW-1,Math.floor((cam.x+W)/TS)),y1=Math.min(WH-1,Math.floor((cam.y+H)/TS));
   ctx.imageSmoothingEnabled=false;
   if(ATLOK&&ATLTS!==TS){ATLTS=TS;rescaleTex();BI.length=0}
-  const hl=Math.max(1,K>>1),lf=(gt*3)|0;
+  const hl=Math.max(1,K>>1),lf=(gt*3)|0,fxOn=DPFX.on;
+  if(fxOn&&!wtF){wtF=DPFX.flow(['#1c4a9c','#2f6fcc','#5aa2ee','#c8ecff'],64,12);lvF=DPFX.flow(['#7a1c08','#d8481a','#ffa02a','#ffe98a'],64,12)}
+  const ff=fxOn?((gt*7)|0)%12:0;
   for(let y=y0;y<=y1;y++){
     const sy=y*TS-cam.y,wc=WALLC[y];
     for(let x=x0;x<=x1;x++){
       const t=tiles[y*WW+x],sx=x*TS-cam.x;
-      if(!OPQ[t]&&y>colTop[x]){ctx.fillStyle=wc;ctx.fillRect(sx,sy,TS,TS)}
+      if(!OPQ[t]&&y>colTop[x]){ctx.fillStyle=wc;ctx.fillRect(sx,sy,TS,TS);if(fxOn){const mk=DPFX.aoMask(opqAt,x,y);if(mk)ctx.drawImage(DPFX.ao(mk),sx,sy,TS,TS)}}
       if(t===0)continue;
       if(t===T.WATER){
         const top=tiles[(y-1)*WW+x]===T.WATER||tiles[(y-1)*WW+x]===T.LAVA;
         const o=top?0:Math.round(TS*.15);
-        ctx.fillStyle='rgba(58,122,216,.62)';ctx.fillRect(sx,sy+o,TS,TS-o);
+        if(fxOn){ctx.globalAlpha=.72;ctx.drawImage(wtF[ff],(x&3)*16,(y&3)*16,16,16,sx,sy+o,TS,TS-o);ctx.globalAlpha=1}else{ctx.fillStyle='rgba(58,122,216,.62)';ctx.fillRect(sx,sy+o,TS,TS-o)}
         if(!top){ctx.fillStyle='rgba(190,225,255,.75)';ctx.fillRect(sx,sy+o,TS,hl)}
         continue;
       }
       if(t===T.LAVA){
         const top=tiles[(y-1)*WW+x]===T.LAVA,o=top?0:Math.round(TS*.12);
-        ctx.fillStyle=LAVAC[(x*3+y+lf)&3];ctx.fillRect(sx,sy+o,TS,TS-o);
+        if(fxOn)ctx.drawImage(lvF[ff],(x&3)*16,(y&3)*16,16,16,sx,sy+o,TS,TS-o);else{ctx.fillStyle=LAVAC[(x*3+y+lf)&3];ctx.fillRect(sx,sy+o,TS,TS-o)}
         if(!top){ctx.fillStyle='#ffe070';ctx.fillRect(sx+((x+lf)&1)*K*3,sy+o,TS-K*3,hl)}
         continue;
       }
@@ -192,6 +214,9 @@ function drawPlayer(){
   let id=0,ang=.5;
   if(P.swT>0){id=P.swItem;ang=-1.3+(1-P.swT/.26)*3}
   else if(s&&(IT[s.id].k==='p'||IT[s.id].k==='s'||IT[s.id].k==='w'||IT[s.id].k==='g')){id=s.id;if(P.mining)ang=-.6+Math.sin(gt*20)*.9;else ang=.4}
+  if(id&&P.swT>0){const l=TS*(IT[id].k==='s'?1.3:1.1);swR.push(ox+cam.x+(P.face>0?8:3)*K+Math.sin(ang)*l*P.face,oy+cam.y+15*K-Math.cos(ang)*l,TS*4)}else swR.fade();
+  if(P.hk||Math.abs(P.vx)+Math.abs(P.vy)>13)runR.push(ox+cam.x+P.w*TS/2,oy+cam.y+P.h*TS*.5,TS*4);else runR.fade();
+  runR.draw(ctx,cam.x,cam.y,TS*.7,'#8fd8ff',.35);swR.draw(ctx,cam.x,cam.y,TS*.55,'#e8f6ff',.7);
   if(id){
     const it=IT[id],sz=Math.round(TS*(it.k==='s'?1.25:1.05));
     ctx.save();
@@ -284,6 +309,7 @@ function drawMon(m){
 function drawProjs(){
   for(const p of projs){
     const sx=p.x*TS-cam.x,sy=p.y*TS-cam.y;
+    DPFX.streak(ctx,sx,sy,p.vx,p.vy,TS*1.6,p.kind==='orb'||p.kind==='bomb'?7*K:3*K,p.kind==='orb'?'#ff5ad0':p.kind==='bomb'?'#ff8a30':'#fff0c0',.7);
     if(p.kind==='arrow'||p.kind==='bone'){
       ctx.save();ctx.translate(sx,sy);ctx.rotate(Math.atan2(p.vy,p.vx));
       ctx.fillStyle=p.kind==='arrow'?'#a0703a':'#e8e8e0';ctx.fillRect(-5*K,-K/2,10*K,K);

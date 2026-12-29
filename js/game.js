@@ -626,6 +626,8 @@ function frame(ts){
     ctx.setTransform(1,0,0,1,0,0);
     drawVignette(.8+(P.hp<P.max*.3&&!P.dead?.2+Math.sin(gt*8)*.15:0));
     if(P.hp<P.max*.3&&!P.dead){ctx.fillStyle='rgba(180,0,20,'+(.08+Math.sin(gt*8)*.04).toFixed(3)+')';ctx.fillRect(0,0,W,H)}
+    if(CFG.shake)DPFX.rise(shake,.35,.6,((P.x+P.w/2)*TS-cam.x)/W,(P.y*TS-cam.y)/H);
+    DPFX.radial(ctx,cv);
     drawHUD();
     if(invOpen&&!P.dead)drawInv();
     if(P.dead)drawDead();

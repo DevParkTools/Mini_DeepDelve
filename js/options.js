@@ -11,6 +11,7 @@ rows:[
 {tab:'sound',type:'toggle',label:'소리 끄기',get:()=>AU.muted,set:toggleMute},
 cfgRange('sound','배경음','bgm',0,1),
 cfgRange('sound','효과음','sfx',0,1),
+DPFX.row,
 cfgChoice('screen','화면 배율','zoom',[[-1,'넓게'],[0,'보통'],[1,'크게'],[2,'최대']]),
 cfgRange('screen','글자 크기','ui',.8,1.5),
 cfgRange('screen','밝기','bright',.6,1.6),
