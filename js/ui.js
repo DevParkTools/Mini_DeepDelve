@@ -381,11 +381,12 @@ function logo(cx,cy,ts,real,hat){
 }
 function drawTitle(dt){
   if(tsub==='main'){
-    const land=W>H*1.1,cxm=land?W*.74:W/2,bw=land?Math.min(W*.38,330*U):Math.min(W*.8,330*U),bh=Math.round((land?54:62)*U),sh=Math.round(46*U),gp=10*U,y=H-SA.b-bh-sh-gp-(land?H*.06:26*U),hw=(bw-gp)/2,pul=1+Math.sin(gt*4)*.02;
+    const land=W>H*1.1,cxm=land?W*.74:W/2,bw=land?Math.min(W*.38,330*U):Math.min(W*.8,330*U),bh=Math.round((land?54:62)*U),sh=Math.round(46*U),gp=10*U,y=H-SA.b-bh-sh*2-gp*2-(land?H*.06:26*U),hw=(bw-gp)/2,pul=1+Math.sin(gt*4)*.02;
     KV.draw(ctx,W,H,gt,y-8*U,SA.t);
     ibtn(cxm-bw*pul/2,y-(bh*pul-bh)/2,bw*pul,bh*pul,'#d8432f','pick','삽 들기',22*U,'start',0);
-    ibtn(cxm-bw/2,y+bh+gp,hw,sh,'#2f6f62','gear','설정',16*U,'set',0);
-    ibtn(cxm-bw/2+hw+gp,y+bh+gp,hw,sh,'#2f6f62','fs','전체화면',14*U,'full',0);
+    ibtn(cxm-bw/2,y+bh+gp,bw,sh,'#8a5a2a','talk','온라인 대전',17*U,'versus',0);
+    ibtn(cxm-bw/2,y+bh+sh+gp*2,hw,sh,'#2f6f62','gear','설정',16*U,'set',0);
+    ibtn(cxm-bw/2+hw+gp,y+bh+sh+gp*2,hw,sh,'#2f6f62','fs','전체화면',14*U,'full',0);
     return;
   }
   const real=gt,land=W>H*1.2;

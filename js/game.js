@@ -589,6 +589,7 @@ function bagTap(i){
 function act(r,id){
   const a=r.a;
   if(a==='start'){tsub='slots';delArm=-1;sfx('tick');if(CFG.afs&&touchMode&&!isFull())wantFull=true}
+  else if(a==='versus')Match.open()
   else if(a==='full')wantFull=true
   else if(a==='share')wantShare=true
   else if(a==='quest'){invOpen=true;invTab=1;craftScroll=0;useDown=false;sfx('tick')}
